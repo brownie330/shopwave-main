@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ShopWave</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 3rem auto; padding: 0 1rem; color: #1b1f24; }
+    h1 { color: #0b3d5c; } .card { border: 1px solid #d8e0e6; border-radius: 8px; padding: 1rem; margin: .75rem 0; display: flex; justify-content: space-between; align-items: center; }
+    button { background: #0b3d5c; color: #fff; border: 0; padding: .5rem 1rem; border-radius: 6px; cursor: pointer; }
+    #status { font-size: .85rem; color: #5c6b76; } .ok { color: #1e5a12; } .bad { color: #8b1f2e; }
+  </style>
+</head>
+<body>
+  <h1>ShopWave</h1>
+  <p id="status">Loading products…</p>
+  <div id="products"></div>
+  <p id="version"></p>
+  <script>
+    const status = document.getElementById('status');
+    async function load() {
+      try {
+        const res = await fetch('/api/products');
+        if (!res.ok) throw new Error('API returned ' + res.status);
+        const products = await res.json();
+        document.getElementById('products').innerHTML = products.map(p =>
+          `<div class="card"><span>${p.name} — €${p.price}</span><button onclick="order(${p.id})">Order</button></div>`).join('');
+        status.textContent = `${products.length} products loaded`; status.className = 'ok';
+        const v = await (await fetch('/api/version')).json();
+        document.getElementById('version').textContent = `API ${v.version} on ${v.host}`;
+      } catch (e) { status.textContent = 'Cannot reach the API: ' + e.message; status.className = 'bad'; }
+    }
+    async function order(id) {
+      const email = prompt('Your email for the confirmation:'); if (!email) return;
+      const res = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, product_id: id }) });
+      alert(res.ok ? 'Order placed! #' + (await res.json()).id : 'Order failed: ' + res.status);
+    }
+    load();
+  </script>
+</body>
+</html>

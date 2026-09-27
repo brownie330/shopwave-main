@@ -1,0 +1,20 @@
+# Local development. Module 8 explains every line; until then: `docker compose up` runs the whole shop.
+services:
+  db:
+    image: postgres:16
+    environment: { POSTGRES_USER: shopwave, POSTGRES_PASSWORD: shopwave, POSTGRES_DB: shopwave }
+    ports: ["5432:5432"]
+    volumes:
+      - ./db/migrate.sql:/docker-entrypoint-initdb.d/01-migrate.sql:ro
+      - ./db/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U shopwave"], interval: 5s, retries: 10 }
+  api:
+    build: ./api
+    environment: { DB_HOST: db, DB_USER: shopwave, DB_PASSWORD: shopwave, DB_NAME: shopwave, APP_VERSION: local }
+    ports: ["8080:8080"]
+    depends_on: { db: { condition: service_healthy } }
+  web:
+    build: ./web
+    environment: { API_HOST: api, API_PORT: "8080" }
+    ports: ["3000:80"]
+    depends_on: [api]

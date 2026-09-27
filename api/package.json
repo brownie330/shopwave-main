@@ -1,0 +1,16 @@
+{
+  "name": "shopwave-api",
+  "version": "1.0.0",
+  "description": "ShopWave API - the DevOps course project",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "pg": "^8.11.5"
+  },
+  "engines": { "node": ">=20" }
+}
