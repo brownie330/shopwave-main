@@ -20,3 +20,5 @@ jobs:
           ls -la
           echo "Commit: $GITHUB_SHA on branch $GITHUB_REF_NAME"
           cat api/package.json | head -5
+      - name: Pause so we can watch the run
+        run: sleep 30
