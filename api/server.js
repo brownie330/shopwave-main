@@ -21,7 +21,7 @@ const config = {
 const pool = new Pool(config.db);
 
 // --- health endpoints (Module 3 health checks, Module 9 probes) ---
-app.get('/health', (req, res) => res.send('OK'));                 // liveness: the process is up
+app.get('/health', (req, res) => res.send('ok'));                 // liveness: the process is up
 app.get('/ready', async (req, res) => {                           // readiness: can I serve? checks the DB
   try { await pool.query('SELECT 1'); res.send('ready'); }
   catch (err) { res.status(503).send('db unavailable: ' + err.message); }
