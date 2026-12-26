@@ -42,8 +42,65 @@ jobs:
       - run: npm test
       - run: node --version
 
+  integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: shopwave
+          POSTGRES_PASSWORD: shopwave
+          POSTGRES_DB: shopwave
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_USER: shopwave
+      DB_PASSWORD: shopwave
+      DB_NAME: shopwave
+      PORT: 8080
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+
+      - name: Load schema and sample data
+        run: |
+          DATABASE_URL="postgres://shopwave:shopwave@localhost:5432/shopwave"
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrate.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/seed.sql
+
+      - name: Start the API against the service database
+        working-directory: api
+        run: |
+          npm ci
+          node server.js > /tmp/api.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -fs localhost:8080/ready && break
+            sleep 1
+          done
+
+      - name: Readiness and a real query
+        run: |
+          curl -fsS localhost:8080/ready | tee /tmp/ready.txt
+          grep -q ready /tmp/ready.txt
+          curl -fsS localhost:8080/api/products | tee /tmp/products.json
+          grep -q "Laptop stand" /tmp/products.json
+
+      - name: Show API log on failure
+        if: failure()
+        run: cat /tmp/api.log
+
   build:
-    needs: [lint, test]
+    needs: [lint, test, integration]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
