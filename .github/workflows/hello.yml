@@ -1,0 +1,22 @@
+name: Hello CI
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  hello:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Who am I and where am I?
+        run: |
+          echo "Hello from $(whoami) on $(hostname)"
+          echo "OS: $(lsb_release -ds)"
+          echo "Working directory: $(pwd)"
+          ls -la
+      - name: Check out the repository
+        uses: actions/checkout@v4
+      - name: Now the code is here
+        run: |
+          ls -la
+          echo "Commit: $GITHUB_SHA on branch $GITHUB_REF_NAME"
+          cat api/package.json | head -5
