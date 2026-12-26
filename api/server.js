@@ -51,7 +51,7 @@ app.get('/api/version', (req, res) =>
   res.json({ version: config.version, host: process.env.HOSTNAME || require('os').hostname() }));
 
 // --- errors ---
-app.use((err, req, res, next) => {
+app.use((err, req, res, _next) => {
   console.error(JSON.stringify({ event: 'error', message: err.message }));
   res.status(500).json({ error: 'internal error' });
 });
