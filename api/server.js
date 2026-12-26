@@ -59,3 +59,4 @@ app.use((err, req, res, _next) => {
 // Bind to 0.0.0.0, never localhost: containers and EC2 must be reachable from outside the process (Module 3, Module 8).
 app.listen(config.port, '0.0.0.0', () =>
   console.log(JSON.stringify({ event: 'started', port: config.port, version: config.version, db_host: config.db.host })));
+const unused = 1;
