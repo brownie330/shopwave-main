@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  lint:
+  eslint:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -100,7 +100,7 @@ jobs:
         run: cat /tmp/api.log
 
   build:
-    needs: [lint, test, integration]
+    needs: [eslint, test, integration]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
