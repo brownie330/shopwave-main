@@ -104,8 +104,35 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Package ShopWave
+        with:
+          fetch-depth: 0
+
+      - name: Compute version
+        id: ver
+        run: |
+          VERSION=$(git describe --tags --always --dirty 2>/dev/null || echo v0.0.0-dev)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Building ShopWave $VERSION"
+
+      - name: Package
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
         run: |
           mkdir -p dist
-          zip -rq dist/shopwave.zip api web db -x 'api/node_modules/*' 'api/*.test.js'
+          cat > dist/BUILD_INFO.json <<EOF
+          { "name": "shopwave", "version": "$VERSION", "commit": "$GITHUB_SHA",
+            "branch": "$GITHUB_REF_NAME", "run": "$GITHUB_RUN_ID",
+            "built_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)" }
+          EOF
+          zip -rq "dist/shopwave-$VERSION.zip" api web db dist/BUILD_INFO.json \
+            -x 'api/node_modules/*' 'api/*.test.js' 'api/eslint.config.js'
           ls -lh dist
+          echo "### ShopWave $VERSION built from \`${GITHUB_SHA::7}\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shopwave-${{ steps.ver.outputs.version }}
+          path: dist/
+          retention-days: 7
+          if-no-files-found: error
